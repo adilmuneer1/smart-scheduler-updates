@@ -402,3 +402,10 @@ onAuthStateChanged(auth, async (user) => {
   screen('login');
   try { await newLinkCode(); } catch (e) { console.error(e); status(errorMessage(e)); }
 });
+
+// Top-left back arrow: close the open chat first, otherwise go one page back.
+$('go-back').onclick = () => {
+  if (!$('chat').hidden) { $('back').click(); return; }
+  if (history.length > 1 && document.referrer !== '') history.back();
+  else location.href = './';
+};

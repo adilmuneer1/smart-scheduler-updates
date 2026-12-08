@@ -206,3 +206,8 @@ aside .send{margin:0}
   .chat-layout:not(.open) #chat{display:none}
   #back{display:inline-flex}
 }
+
+/* top-left back arrow */
+.nav-left{display:flex;align-items:center;gap:.6rem}
+.back-btn{width:2.5rem;height:2.5rem;padding:0;border-radius:50%;font-size:1.25rem;line-height:1;background:#ffffff10;border:1px solid var(--line);color:var(--text);box-shadow:none}
+.back-btn:hover{background:#a78bfa33;transform:translateX(-2px)!important;box-shadow:none!important}
