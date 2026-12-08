@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://esm.sh; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://esm.sh; frame-src https://smart-scheduler-cb141.firebaseapp.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="theme-color" content="#120e29">
+<title>Smart Scheduler Web</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
+<body class="app-page">
+<div class="glow g1"></div><div class="glow g2"></div>
+<main class="app">
+  <div class="row top">
+    <a class="brand" href="./"><img src="logo.png" alt=""><span>Smart Scheduler <small>Web</small></span></a>
+    <span class="lock" title="Secure connection">🔒 Secure</span>
+  </div>
+
+  <section id="login" hidden>
+    <h2>Log in on this computer</h2>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="qr">QR code</button>
+      <button type="button" class="tab" data-tab="code">Code</button>
+      <button type="button" class="tab" data-tab="email">Email link</button>
+    </div>
+
+    <div id="tab-qr" class="pane">
+      <ol>
+        <li>Open Smart Scheduler on your phone.</li>
+        <li>Menu ☰ → <b>Log in on computer</b> → <b>Scan QR code</b>.</li>
+        <li>Point the phone at this code and tap <b>Allow</b>.</li>
+      </ol>
+      <div id="qr" class="qr" aria-label="Login QR code"></div>
+    </div>
+
+    <div id="tab-code" class="pane" hidden>
+      <ol>
+        <li>Open Smart Scheduler on your phone.</li>
+        <li>Menu ☰ → <b>Log in on computer</b> → <b>Enter code</b>.</li>
+        <li>Type this code on the phone and tap <b>Allow</b>:</li>
+      </ol>
+      <div id="code" class="code">------</div>
+    </div>
+
+    <div id="tab-email" class="pane" hidden>
+      <form id="sign-in">
+        <label>Account email <input id="email" type="email" autocomplete="email" required></label>
+        <button id="send" type="submit">Send sign-in link</button>
+      </form>
+      <p>Open the email on your phone. Copy the sign-in link and paste it here.</p>
+      <form id="confirm">
+        <label>Sign-in link <input id="link" type="url" autocomplete="off" required></label>
+        <button id="finish" type="submit">Confirm and log in</button>
+      </form>
+    </div>
+    <p class="hint" id="expires"></p>
+    <button id="new-code" type="button" class="secondary">New code</button>
+    <p class="hint">🛡️ Never scan a code that someone else sent you. Only scan the code shown on your own computer.</p>
+  </section>
+
+  <section id="handoff" hidden>
+    <h2>Continue on your computer</h2>
+    <p>Copy this one-time link and paste it on the Smart Scheduler page on your computer. Keep it private.</p>
+    <button id="copy" type="button">Copy sign-in link</button>
+  </section>
+
+  <section id="home" hidden>
+    <div class="row">
+      <div>
+        <h2 id="greeting">Home</h2>
+        <p id="account" class="hint"></p>
+      </div>
+      <div class="actions">
+        <button id="notify" type="button" class="secondary" title="Desktop notifications">🔔</button>
+        <button id="logout" type="button" class="secondary">Log out</button>
+      </div>
+    </div>
+    <div class="chat-layout">
+      <aside>
+        <form id="new-chat" class="send">
+          <input id="new-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="New chat: phone number" maxlength="20" required>
+          <button id="new-chat-btn" type="submit" title="Start chat">＋</button>
+        </form>
+        <input id="search" type="search" placeholder="Search chats" autocomplete="off">
+        <ul id="chats" class="chats"></ul>
+        <p id="no-chats" class="hint">No chats yet. Start one with a phone number above.</p>
+      </aside>
+      <div id="chat" hidden>
+        <div class="chat-head"><button id="back" type="button" class="secondary">←</button><h3 id="chat-title"></h3></div>
+        <ul id="messages" class="messages"></ul>
+        <form id="send-form" class="send">
+          <input id="text" autocomplete="off" placeholder="Type a message" maxlength="2000" required>
+          <button id="send-btn" type="submit">Send</button>
+        </form>
+      </div>
+      <div id="empty-chat" class="empty">💬<p>Select a chat to start messaging.</p></div>
+    </div>
+    <p class="hint">Scheduled calls, SMS and reminders run on your phone. You can log out this computer any time from your phone.</p>
+  </section>
+
+  <p id="status" role="status" aria-live="polite">Loading…</p>
+</main>
+</body>
+<script type="module" src="app.js"></script>
+</html>
