@@ -2,6 +2,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.6.0/firebas
 import {
   getAuth, isSignInWithEmailLink, onAuthStateChanged, sendSignInLinkToEmail,
   signInAnonymously, signInWithEmailLink, signOut, setPersistence, browserLocalPersistence,
+  signInWithEmailAndPassword, sendPasswordResetEmail,
 } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js';
 import {
   getFirestore, doc, setDoc, getDoc, onSnapshot, collection, query, where,
@@ -37,7 +38,7 @@ const CODE_MINUTES = 5;
 const errorMessage = (error) => ({
   'auth/expired-action-code': 'This link has expired. Request a new one.',
   'auth/invalid-action-code': 'This link is invalid or has already been used.',
-  'auth/invalid-email': 'Enter the same email address that received the link.',
+  'auth/invalid-email': 'Enter a valid email address (the same one used in the app).',
   'auth/network-request-failed': 'Check your internet connection and retry.',
   'auth/too-many-requests': 'Too many requests. Try again later.',
   'auth/quota-exceeded': 'The daily email sign-in limit has been reached.',
@@ -45,6 +46,12 @@ const errorMessage = (error) => ({
   'auth/unauthorized-domain': 'This website is not allowed yet in Firebase settings.',
   'auth/operation-not-allowed': 'This sign-in method is not turned on in Firebase.',
   'auth/admin-restricted-operation': 'This sign-in method is not turned on in Firebase.',
+  'auth/invalid-credential': 'Email or password is wrong. Try again or tap "Forgot password?".',
+  'auth/wrong-password': 'Email or password is wrong. Try again or tap "Forgot password?".',
+  'auth/user-not-found': 'Email or password is wrong. Try again or tap "Forgot password?".',
+  'auth/invalid-login-credentials': 'Email or password is wrong. Try again or tap "Forgot password?".',
+  'auth/missing-password': 'Enter your password.',
+  'auth/user-disabled': 'This account has been turned off. Contact support.',
   'permission-denied': 'Access denied. Log in again from your phone.',
   unavailable: 'You are offline. Reconnecting…',
 }[error?.code] ?? 'Something went wrong. Try again.');
@@ -66,15 +73,80 @@ function deviceName() {
 }
 
 // ---------- Tabs ----------
-for (const tab of document.querySelectorAll('.tab')) {
-  tab.onclick = () => {
-    for (const t of document.querySelectorAll('.tab')) t.classList.toggle('active', t === tab);
-    for (const p of document.querySelectorAll('.pane')) p.hidden = p.id !== `tab-${tab.dataset.tab}`;
-    const email = tab.dataset.tab === 'email';
-    $('new-code').hidden = email;
-    $('expires').hidden = email;
-  };
-}
+const showPane = (name) => {
+  for (const t of document.querySelectorAll('.tab')) {
+    // "forgot" belongs to the Password tab.
+    t.classList.toggle('active', t.dataset.tab === (name === 'forgot' ? 'password' : name));
+  }
+  for (const p of document.querySelectorAll('.pane')) p.hidden = p.id !== `tab-${name}`;
+  status('');
+  // A failed password login removes the phone code; make a fresh one when needed.
+  if (name === 'qr' && !currentCode && auth.currentUser?.isAnonymous) {
+    newLinkCode().catch((e) => status(errorMessage(e)));
+  }
+};
+for (const tab of document.querySelectorAll('.tab')) tab.onclick = () => showPane(tab.dataset.tab);
+
+// ---------- Email + password (same account as the app) ----------
+const lastEmailKey = 'smart_scheduler_web_last_email';
+const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+$('pw-email').value = localStorage.getItem(lastEmailKey) ?? '';
+$('pw-toggle').onclick = () => {
+  const show = $('pw-pass').type === 'password';
+  $('pw-pass').type = show ? 'text' : 'password';
+  $('pw-toggle').textContent = show ? 'Hide' : 'Show';
+  $('pw-toggle').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+};
+$('pw-form').onsubmit = (e) => {
+  e.preventDefault();
+  const address = $('pw-email').value.trim();
+  const password = $('pw-pass').value;
+  if (!validEmail(address)) { status('Enter a valid email address.'); $('pw-email').focus(); return; }
+  if (password.length < 6) { status('Enter your password (at least 6 characters).'); $('pw-pass').focus(); return; }
+  return run($('pw-login'), async () => {
+    $('pw-login').textContent = 'Logging in…';
+    try {
+      // Remove the unused phone code while we still own it.
+      clearInterval(expiryTimer);
+      if (currentCode) await deleteDoc(doc(db, 'webLinks', currentCode)).catch(() => {});
+      currentCode = null;
+      await signInWithEmailAndPassword(auth, address, password);
+      localStorage.setItem(lastEmailKey, address);
+      $('pw-pass').value = '';
+    } finally {
+      $('pw-login').textContent = 'Log in';
+    }
+  });
+};
+
+// ---------- Forgot password ----------
+$('forgot-link').onclick = () => {
+  $('reset-email').value = $('pw-email').value.trim();
+  $('reset-done').hidden = true;
+  $('reset-form').hidden = false;
+  showPane('forgot');
+  $('reset-email').focus();
+};
+$('back-to-login').onclick = () => {
+  if (validEmail($('reset-email').value.trim())) $('pw-email').value = $('reset-email').value.trim();
+  showPane('password');
+};
+$('reset-form').onsubmit = (e) => {
+  e.preventDefault();
+  const address = $('reset-email').value.trim();
+  if (!validEmail(address)) { status('Enter a valid email address.'); $('reset-email').focus(); return; }
+  return run($('reset-send'), async () => {
+    try {
+      await sendPasswordResetEmail(auth, address, { url: location.origin + location.pathname });
+    } catch (err) {
+      // Never reveal whether an account exists for this email.
+      if (err?.code !== 'auth/user-not-found') throw err;
+    }
+    $('reset-form').hidden = true;
+    $('reset-done').hidden = false;
+    localStorage.setItem(lastEmailKey, address);
+  });
+};
 
 // ---------- QR / code login: the phone approves this computer ----------
 let expiryTimer = null;

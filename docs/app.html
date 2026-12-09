@@ -19,46 +19,75 @@
     <span class="lock" title="Secure connection">🔒 Secure</span>
   </div>
 
-  <section id="login" hidden>
-    <h2>Log in on this computer</h2>
+  <section id="login" class="login-card" hidden>
+    <div class="login-head">
+      <img src="logo.png" alt="" class="login-logo">
+      <h2>Welcome back</h2>
+      <p class="hint">Log in with your Smart Scheduler account.</p>
+    </div>
     <div class="tabs" role="tablist">
-      <button type="button" class="tab active" data-tab="qr">QR code</button>
-      <button type="button" class="tab" data-tab="code">Code</button>
+      <button type="button" class="tab active" data-tab="password">Password</button>
+      <button type="button" class="tab" data-tab="qr">Phone</button>
       <button type="button" class="tab" data-tab="email">Email link</button>
     </div>
 
-    <div id="tab-qr" class="pane">
-      <ol>
-        <li>Open Smart Scheduler on your phone.</li>
-        <li>Menu ☰ → <b>Log in on computer</b> → <b>Scan QR code</b>.</li>
-        <li>Point the phone at this code and tap <b>Allow</b>.</li>
+    <!-- Email + password (same account as the app) -->
+    <div id="tab-password" class="pane">
+      <form id="pw-form" novalidate>
+        <label>Email
+          <input id="pw-email" type="email" autocomplete="username" inputmode="email" placeholder="you@example.com" required>
+        </label>
+        <label>Password
+          <span class="pw-wrap">
+            <input id="pw-pass" type="password" autocomplete="current-password" placeholder="Your app password" required minlength="6">
+            <button type="button" id="pw-toggle" class="pw-toggle" aria-label="Show password">Show</button>
+          </span>
+        </label>
+        <button id="pw-login" type="submit" class="wide">Log in</button>
+      </form>
+      <button type="button" id="forgot-link" class="link-btn">Forgot password?</button>
+    </div>
+
+    <!-- Forgot password -->
+    <div id="tab-forgot" class="pane" hidden>
+      <h3>Reset your password</h3>
+      <p class="hint left">Enter your account email. We'll send a link to choose a new password.</p>
+      <form id="reset-form" novalidate>
+        <label>Email <input id="reset-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required></label>
+        <button id="reset-send" type="submit" class="wide">Send reset link</button>
+      </form>
+      <div id="reset-done" class="notice" hidden>
+        <b>Check your email.</b> If an account exists for that address, a reset link is on its way. Open it, choose a new password, then come back and log in. Check Spam too.
+      </div>
+      <button type="button" id="back-to-login" class="link-btn">← Back to login</button>
+    </div>
+
+    <!-- Phone approves this computer: QR or 6-digit code -->
+    <div id="tab-qr" class="pane" hidden>
+      <ol class="steps-list">
+        <li>On your phone open Smart Scheduler → Menu ☰ → <b>Log in on computer</b>.</li>
+        <li>Tap <b>Scan QR code</b> and point it here – or type the code below.</li>
+        <li>Tap <b>Allow</b> on the phone.</li>
       </ol>
       <div id="qr" class="qr" aria-label="Login QR code"></div>
+      <div id="code" class="code" aria-label="Login code">------</div>
+      <p class="hint" id="expires"></p>
+      <button id="new-code" type="button" class="secondary wide">New code</button>
+      <p class="hint">🛡️ Only use the code shown on your own computer.</p>
     </div>
 
-    <div id="tab-code" class="pane" hidden>
-      <ol>
-        <li>Open Smart Scheduler on your phone.</li>
-        <li>Menu ☰ → <b>Log in on computer</b> → <b>Enter code</b>.</li>
-        <li>Type this code on the phone and tap <b>Allow</b>:</li>
-      </ol>
-      <div id="code" class="code">------</div>
-    </div>
-
+    <!-- Email link (no password) -->
     <div id="tab-email" class="pane" hidden>
       <form id="sign-in">
         <label>Account email <input id="email" type="email" autocomplete="email" required></label>
-        <button id="send" type="submit">Send sign-in link</button>
+        <button id="send" type="submit" class="wide">Send sign-in link</button>
       </form>
-      <p>Open the email on your phone. Copy the sign-in link and paste it here.</p>
+      <p class="hint left">Open the email on your phone, copy the sign-in link and paste it here.</p>
       <form id="confirm">
         <label>Sign-in link <input id="link" type="url" autocomplete="off" required></label>
-        <button id="finish" type="submit">Confirm and log in</button>
+        <button id="finish" type="submit" class="wide">Confirm and log in</button>
       </form>
     </div>
-    <p class="hint" id="expires"></p>
-    <button id="new-code" type="button" class="secondary">New code</button>
-    <p class="hint">🛡️ Never scan a code that someone else sent you. Only scan the code shown on your own computer.</p>
   </section>
 
   <section id="handoff" hidden>

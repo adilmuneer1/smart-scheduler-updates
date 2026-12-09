@@ -301,3 +301,29 @@ aside .send{margin:0}
   .float-chip.c2{right:-4%}
 }
 html{overflow-x:clip}
+
+/* ---------- v3 login card ---------- */
+main.app #login.login-card{max-width:27rem;padding:clamp(1.4rem,5vw,2.4rem);box-shadow:0 30px 80px -30px #7c3aedaa}
+.login-head{text-align:center;margin-bottom:.4rem}
+.login-logo{width:64px;height:64px;border-radius:1.1rem;object-fit:contain;box-shadow:0 12px 40px -12px #ec4899;margin-bottom:.8rem}
+.login-head h2{margin-bottom:.2rem}
+.login-head .hint{margin:0}
+.login-card h3{font-size:1.25rem;margin-top:.4rem}
+.login-card label{font-size:.92rem;color:#ddd3ff}
+.login-card input{width:100%;padding:.9rem 1rem}
+.pw-wrap{position:relative;display:block}
+.pw-wrap input{padding-right:4.6rem}
+.pw-toggle{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);padding:.4rem .8rem;font-size:.8rem;background:#ffffff14;box-shadow:none;color:var(--text)}
+.pw-toggle:hover{transform:translateY(-50%)!important;box-shadow:none!important;background:#ffffff22}
+.wide{width:100%;padding:.95rem 1.2rem;margin-top:.3rem}
+.link-btn{background:none;box-shadow:none;color:var(--p1);padding:.3rem .2rem;font-weight:600;font-size:.92rem;display:flex;margin:.2rem auto 0;text-decoration:underline;text-underline-offset:3px}
+.link-btn:hover{transform:none!important;box-shadow:none!important;color:#fff}
+.notice{padding:1rem 1.1rem;border-radius:1rem;background:#22c55e1a;border:1px solid #22c55e55;color:#d7fbe3;font-size:.92rem;margin:1rem 0}
+.notice b{color:#86efac}
+.hint.left{text-align:left}
+main.app .steps-list{display:grid;gap:.45rem;padding-left:1.3rem;font-size:.92rem}
+main.app .steps-list b{color:var(--text)}
+#tab-qr .qr{width:200px;height:200px}
+#tab-qr .code{font-size:clamp(1.7rem,7vw,2.2rem);padding:.7rem;margin:.6rem 0 .2rem}
+#status:empty{display:none}
+#status{text-align:center;color:#ddd3ff;font-weight:600}
