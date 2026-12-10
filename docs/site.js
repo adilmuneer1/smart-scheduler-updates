@@ -21,7 +21,18 @@ const setMenu = (open) => {
   menuBtn.setAttribute('aria-expanded', String(open));
 };
 menuBtn.onclick = () => setMenu(!menu.classList.contains('open'));
-menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+// Close the menu first, then scroll: closing it changes the layout and would cancel the jump.
+menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => {
+  const target = a.hash && document.querySelector(a.hash);
+  const wasOpen = menu.classList.contains('open');
+  setMenu(false);
+  if (!target || !wasOpen) return;
+  e.preventDefault();
+  requestAnimationFrame(() => {
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    history.pushState(null, '', a.hash);
+  });
+}));
 
 // Industry tabs.
 const tabs = [...document.querySelectorAll('.itab')];
